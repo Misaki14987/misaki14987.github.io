@@ -36,3 +36,10 @@ SPEC.md
 .vercel
 .env*
 .runs
+
+/WIKI.md
+/src/content/wiki/
+/src/layouts/WikiLayout.astro
+/src/pages/wiki/
+/src/scripts/wiki.ts
+/src/styles/pages/wiki.scss
