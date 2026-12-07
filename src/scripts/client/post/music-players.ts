@@ -1,5 +1,3 @@
-import 'aplayer/dist/APlayer.min.css';
-import '../../../styles/components/music-player.scss';
 // APlayer does not publish TypeScript declarations.
 // @ts-expect-error untyped upstream package
 import APlayer from 'aplayer';

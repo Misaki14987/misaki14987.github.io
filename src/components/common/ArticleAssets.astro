@@ -1,0 +1,14 @@
+---
+import aplayerCss from 'aplayer/dist/APlayer.min.css?inline';
+import musicPlayerCss from '../../styles/components/music-player.scss?inline';
+import katexHref from 'katex/dist/katex.min.css?url';
+
+interface Props {
+  html: string;
+}
+
+const { html } = Astro.props;
+---
+
+{html.includes('class="katex') && <link rel='stylesheet' href={katexHref} />}
+{html.includes('data-music-player') && <style is:inline set:html={`${aplayerCss}\n${musicPlayerCss}`} />}

@@ -6,7 +6,7 @@ import { spawn } from "node:child_process";
 const baseUrl = process.argv.find((argument) => argument.startsWith("http"))
   ?? "http://127.0.0.1:4321";
 const profile = await mkdtemp(join(tmpdir(), "blog-theme-check-"));
-const chrome = spawn("google-chrome", [
+const chrome = spawn(process.env.CHROME_BIN || "google-chrome", [
   "--headless",
   "--disable-gpu",
   "--no-sandbox",
@@ -16,7 +16,7 @@ const chrome = spawn("google-chrome", [
 ], { stdio: ["ignore", "ignore", "pipe"] });
 
 const timeout = (ms) => new Promise((_, reject) =>
-  setTimeout(() => reject(new Error(`Timed out after ${ms}ms`)), ms));
+  setTimeout(() => reject(new Error(`Timed out after ${ms}ms`)), ms).unref());
 
 const debuggerUrl = Promise.race([
   new Promise((resolve, reject) => {
@@ -27,6 +27,7 @@ const debuggerUrl = Promise.race([
       const match = output.match(/DevTools listening on (ws:\/\/[^\s]+)/);
       if (match) resolve(match[1]);
     });
+    chrome.once("error", reject);
     chrome.once("exit", (code) => reject(new Error(`Chrome exited with ${code}`)));
   }),
   timeout(10_000),
@@ -64,9 +65,14 @@ try {
   const { targetId } = await send("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
   await send("Page.enable", {}, sessionId);
+  await send("Network.enable", {}, sessionId);
+  await send("Network.setBlockedURLs", { urls: ["https://events.vercount.one/*"] }, sessionId);
   await send("Emulation.setEmulatedMedia", {
     media: "screen",
-    features: [{ name: "prefers-reduced-motion", value: "no-preference" }],
+    features: [
+      { name: "prefers-color-scheme", value: "light" },
+      { name: "prefers-reduced-motion", value: "no-preference" },
+    ],
   }, sessionId);
 
   const evaluate = async (expression) => {
@@ -89,36 +95,28 @@ try {
     throw new Error(`Expected ${expression} to equal ${JSON.stringify(expected)}`);
   };
 
-  await send("Page.navigate", { url: `${baseUrl}/?theme=newspaper` }, sessionId);
+  const colorScheme = "getComputedStyle(document.documentElement).colorScheme";
+  const toggle = "document.querySelector('[data-edition-toggle]')";
+  await send("Page.navigate", { url: `${baseUrl}/` }, sessionId);
   await waitFor("document.readyState", "complete");
-  await waitFor("Boolean(document.querySelector('[data-theme-toggle]'))", true);
-  await waitFor("document.querySelector('[data-theme-transition][data-phase]').dataset.phase", "idle");
-  console.log(`reduced motion:          ${await evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches")}`);
-  await evaluate("document.querySelector('[data-theme-toggle]').click()");
-  const initialPhase = await evaluate("document.querySelector('[data-theme-transition][data-phase]').dataset.phase");
-  if (!["exit", "cover"].includes(initialPhase)) throw new Error(`Expected an active transition phase, got ${initialPhase}`);
-  await waitFor("document.documentElement.dataset.theme", "newspaper");
-  await waitFor("localStorage.getItem('site-theme')", "newspaper");
-  await waitFor("document.querySelector('[data-theme-transition][data-phase]').dataset.phase", "idle");
-  const before = await evaluate("document.documentElement.dataset.theme");
-  const storedBefore = await evaluate("localStorage.getItem('site-theme')");
+  await waitFor(colorScheme, "light");
+  await evaluate(`${toggle}.click()`);
+  await waitFor(colorScheme, "dark");
 
-  await evaluate("document.querySelector('.np-desk__article-stack > a').click()");
-  await waitFor("location.pathname.startsWith('/posts/')", true);
+  await evaluate(`
+    document.addEventListener("astro:page-load", () => { window.articleOpened = true; }, { once: true });
+    document.querySelector('main a[href^="/posts/"]').click();
+  `);
+  await waitFor("window.articleOpened && location.pathname.startsWith('/posts/') && !!document.querySelector('article h1')", true);
+  await waitFor(colorScheme, "dark");
+  console.log("Night edition persists across client navigation");
+
+  await send("Page.navigate", { url: `${baseUrl}/#articles` }, sessionId);
+  await waitFor("location.hash", "#articles");
   await waitFor("document.readyState", "complete");
-  await waitFor("document.documentElement.dataset.theme", "newspaper");
-  const after = await evaluate("document.documentElement.dataset.theme");
-  const storedAfter = await evaluate("localStorage.getItem('site-theme')");
-
-  console.log(`theme before navigation: ${before}/${storedBefore}`);
-  console.log(`theme after navigation:  ${after}/${storedAfter}`);
-  if (after !== "newspaper" || storedAfter !== "newspaper") process.exitCode = 1;
-
-  await send("Page.navigate", { url: `${baseUrl}/?theme=newspaper#np-articles` }, sessionId);
-  await waitFor("document.readyState", "complete");
-  await waitFor("document.documentElement.dataset.theme", "newspaper");
-  await waitFor("Math.abs(document.querySelector('#np-articles').getBoundingClientRect().top) < 120", true);
-  console.log("direct section anchor:   visible");
+  await waitFor(colorScheme, "dark");
+  await waitFor("Math.abs(document.querySelector('#articles').getBoundingClientRect().top) < 120", true);
+  console.log("Night edition persists on reload and the section anchor is visible");
 
   await send("Emulation.setDeviceMetricsOverride", {
     width: 360,
@@ -126,18 +124,17 @@ try {
     deviceScaleFactor: 1,
     mobile: true,
   }, sessionId);
-  await send("Page.navigate", { url: `${baseUrl}/?theme=newspaper` }, sessionId);
-  await waitFor("document.documentElement.dataset.theme", "newspaper");
+  await waitFor("window.innerWidth", 360);
   await waitFor("document.documentElement.scrollWidth <= window.innerWidth", true);
-  console.log("mobile page overflow:    none");
+  console.log("Mobile page fits the viewport");
 
   await send("Emulation.setEmulatedMedia", {
     media: "screen",
     features: [{ name: "prefers-reduced-motion", value: "reduce" }],
   }, sessionId);
-  await send("Page.navigate", { url: `${baseUrl}/?theme=newspaper` }, sessionId);
-  await waitFor("document.documentElement.dataset.theme", "newspaper");
-  console.log("reduced motion home:     loaded");
+  await evaluate(`${toggle}.click()`);
+  await waitFor(colorScheme, "light");
+  console.log("Edition can be switched with reduced motion enabled");
 } finally {
   socket?.close();
   const exited = new Promise((resolve) => chrome.once("exit", resolve));

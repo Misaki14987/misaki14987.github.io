@@ -10,9 +10,9 @@ import {
     type PostEntry,
 } from '../scripts/publication';
 import type { MarkdownHeading } from 'astro';
-import 'katex/dist/katex.min.css';
 import '../styles/layouts/markdown-layout.scss';
 import { SITE_TITLE } from '../config/site';
+import ArticleAssets from '../components/common/ArticleAssets.astro';
 import Colophon from '../components/common/Colophon.astro';
 import Icon from '../components/common/Icon.astro';
 import Comments from '../components/Comments.astro';
@@ -66,6 +66,7 @@ const adjacentPost = (post?: PostEntry) => post && ({
 const featured = adjacentPost(previousPost ?? nextPost);
 const secondary = previousPost ? adjacentPost(nextPost) : undefined;
 const featuredLabel = previousPost ? '上一篇' : '下一篇';
+const contentHtml = await Astro.slots.render('default');
 ---
 
 <BaseLayout
@@ -79,6 +80,7 @@ const featuredLabel = previousPost ? '上一篇' : '下一篇';
     modifiedTime={updatedDate}
     tags={tags}
 >
+    <ArticleAssets slot='head' html={contentHtml} />
     <article
         class='post-sheet'
         data-tone={tone}
@@ -175,9 +177,7 @@ const featuredLabel = previousPost ? '上一篇' : '下一篇';
             )}
 
             <div class='post-reading__main'>
-                <div class='article-content' data-article-content data-pagefind-body>
-                    <slot />
-                </div>
+                <div class='article-content' data-article-content data-pagefind-body set:html={contentHtml} />
                 <p class='post-endmark' aria-hidden='true'>■</p>
 
                 <Comments />
