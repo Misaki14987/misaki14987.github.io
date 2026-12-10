@@ -2,7 +2,7 @@ import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
 const posts = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
+  loader: glob({ pattern: ['**/*.md', '!Blog/**'], base: './src/content/blog' }),
   schema: ({ image }) =>
     z.object({
       title: z.string(),
@@ -19,4 +19,16 @@ const posts = defineCollection({
     }),
 });
 
-export const collections = { posts };
+const wiki = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/wiki' }),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string(),
+    kind: z.enum(['concept', 'series']).default('concept'),
+    status: z.enum(['seed', 'growing', 'stable']).default('seed'),
+    updatedDate: z.coerce.date(),
+    tags: z.array(z.string()).default([]),
+  }),
+});
+
+export const collections = { posts, wiki };

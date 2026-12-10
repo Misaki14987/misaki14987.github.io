@@ -7,7 +7,7 @@ tags: ["GNOME"]
 cover: "./msz.jpg"
 ---
 
-第一次用 GNOME是在 Ubuntu 上。说实话我挺认这种 UI 思路的：极简、专注，要什么自己加。习惯了这套快捷键之后操作很顺。但Ubuntu是大便所以我扬掉了。但当时一直有个想法就是我想要桌面上常驻一块小面板，能看到今天的任务、能编辑、能加日程，最好还能同步 Google 日历。翻了半天 GNOME 扩展商店没有东西。后面又去试了 Conky（<https://github.com/brndnmtthws/conky>），但我完全不喜欢在终端里手搓配置文件那种感觉。我想要的是类似 Planify（<https://github.com/alainm23/planify>）那种带 GUI 的东西，但能浮在桌面上。
+第一次用 GNOME是在 Ubuntu 上。说实话我挺认同这种 UI 思路的，极简而专注，要什么自己加。习惯了这套快捷键之后操作也很顺。但Ubuntu是大便所以我扬掉了。但当时一直有个想法就是我想要桌面上常驻一块小面板，能看到今天的任务、能编辑、能加日程，最好还能同步 Google 日历。翻了半天 GNOME 扩展商店没有东西。后面又去试了 Conky（<https://github.com/brndnmtthws/conky>），但我完全不喜欢在终端里手搓配置文件那种感觉。我想要的是类似 Planify（<https://github.com/alainm23/planify>）那种带 GUI 的东西，但能浮在桌面上。
 
 然后这事就一直搁着，直到今年在Fedora上，某天突然又想起来了。现在有各种AI工具写代码的摩擦比去年小太多了，于是花了大概一天把它搓了出来。
 
@@ -333,7 +333,10 @@ gnome-extensions list --enabled
 
 然后我还没分发,后面有空了再
 
-https://github.com/Misaki14987/Task-Dashboard 项目地址
+<https://github.com/Misaki14987/Task-Dashboard> 项目地址
+
+具体效果：\
+\
 ![Task Dashboard 效果演示](./image.png)
 
 > 是谁在喜欢Gnome？哦是我（后面换笔记本还是用Hyprland吧

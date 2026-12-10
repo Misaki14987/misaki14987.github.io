@@ -1,5 +1,7 @@
+import { getCollection } from 'astro:content';
 import { getPublishedPosts, getSitemapEntries } from '../scripts/publication';
-import { escapeXml } from '../scripts/seo';
+import { absoluteUrl, escapeXml } from '../scripts/seo';
+import { wikiPath } from '../scripts/wiki';
 
 const urlEntry = ({ loc, lastmod, changefreq, priority }) => [
   '  <url>',
@@ -12,7 +14,16 @@ const urlEntry = ({ loc, lastmod, changefreq, priority }) => [
 
 export async function GET(context) {
   const site = context.site;
-  const urls = getSitemapEntries(await getPublishedPosts(), site);
+  const wikiEntries = await getCollection('wiki');
+  const urls = [
+    ...getSitemapEntries(await getPublishedPosts(), site),
+    ...wikiEntries.map((entry) => ({
+      loc: absoluteUrl(wikiPath(entry), site),
+      lastmod: entry.data.updatedDate,
+      changefreq: 'monthly',
+      priority: '0.6',
+    })),
+  ];
 
   const body = [
     '<?xml version="1.0" encoding="UTF-8"?>',

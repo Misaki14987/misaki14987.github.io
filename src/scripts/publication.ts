@@ -12,7 +12,7 @@ export type PostEntry = CollectionEntry<'posts'>;
 export type PostKind = PostEntry['data']['kind'];
 export type PostTone = 'build' | 'theory' | 'personal';
 
-export const staticPagePaths = ['/', '/about/', '/tags/'] as const;
+export const staticPagePaths = ['/', '/about/', '/tags/', '/wiki/'] as const;
 
 const toTime = (value: Date | string | undefined) =>
   value ? new Date(value).getTime() : 0;
