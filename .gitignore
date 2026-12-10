@@ -43,3 +43,5 @@ SPEC.md
 /src/pages/wiki/
 /src/scripts/wiki.ts
 /src/styles/pages/wiki.scss
+
+.worktrees
