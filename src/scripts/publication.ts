@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import {
   absolutizeHtml,
@@ -12,7 +13,13 @@ export type PostEntry = CollectionEntry<'posts'>;
 export type PostKind = PostEntry['data']['kind'];
 export type PostTone = 'build' | 'theory' | 'personal';
 
-export const staticPagePaths = ['/', '/about/', '/tags/', '/wiki/'] as const;
+export const staticPagePaths = [
+  '/',
+  '/about/',
+  '/tags/',
+  // The wiki is local-only and git-ignored; list it only when its pages exist.
+  ...(existsSync('src/pages/wiki/index.astro') ? ['/wiki/'] : []),
+] as const;
 
 const toTime = (value: Date | string | undefined) =>
   value ? new Date(value).getTime() : 0;

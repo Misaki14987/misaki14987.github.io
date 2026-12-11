@@ -1,4 +1,5 @@
 ---
+import { existsSync } from 'node:fs';
 import '../../styles/components/site-nav.scss';
 import Icon, { type IconName } from './Icon.astro';
 
@@ -8,7 +9,8 @@ const links: { href: string; label: string; icon: IconName }[] = [
   { href: '/#articles', label: '文章', icon: 'article' },
   { href: '/#folio', label: '日常', icon: 'daily' },
   { href: '/archive/', label: '合订本', icon: 'archive' },
-  { href: '/wiki/', label: 'Wiki', icon: 'wiki' },
+  // The wiki pages are local-only and git-ignored; link them only when they exist.
+  ...(existsSync('src/pages/wiki/index.astro') ? [{ href: '/wiki/', label: 'Wiki', icon: 'wiki' } as const] : []),
   { href: '/about/', label: 'Profile', icon: 'profile' },
 ];
 const pathname = Astro.url.pathname;

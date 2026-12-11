@@ -1,7 +1,12 @@
+import { existsSync } from 'node:fs';
 import { getCollection } from 'astro:content';
 import { getPublishedPosts, getSitemapEntries } from '../scripts/publication';
-import { absoluteUrl, escapeXml } from '../scripts/seo';
-import { wikiPath } from '../scripts/wiki';
+import { absoluteUrl, escapeXml, withTrailingSlash } from '../scripts/seo';
+
+// The wiki lives only on the local machine and is git-ignored, so a clean
+// checkout has no wiki content and publishes no wiki URLs.
+const wikiContentAvailable = existsSync('src/content/wiki');
+const wikiPath = (entry) => withTrailingSlash(`/wiki/${typeof entry === 'string' ? entry : entry.id}`);
 
 const urlEntry = ({ loc, lastmod, changefreq, priority }) => [
   '  <url>',
@@ -14,7 +19,7 @@ const urlEntry = ({ loc, lastmod, changefreq, priority }) => [
 
 export async function GET(context) {
   const site = context.site;
-  const wikiEntries = await getCollection('wiki');
+  const wikiEntries = wikiContentAvailable ? await getCollection('wiki') : [];
   const urls = [
     ...getSitemapEntries(await getPublishedPosts(), site),
     ...wikiEntries.map((entry) => ({
