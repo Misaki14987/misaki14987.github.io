@@ -36,7 +36,7 @@ tags: [音乐]
 
 到了现代，全球都有各种数摇乐队，像是大陆和港台就有大象体操，Chinese Football这种，英国的TTNG，爱尔兰的And So I Watch You From Afar等等。多了不讲了，后面会举各种流派和代表的例子。
 
-数学摇滚（Math Rock）这个名字咋来的呢。90年代的时候Don Caballero这些乐队兴起，乐评人觉得他们的音乐有着复杂的非对称节拍，调侃说你们在演奏的时候“在脑子里作微积分”，听众也需要掰着手指数节拍才能跟上节奏律动，于是给这些乐队打上了Math Rock的标签。
+数学摇滚（Math Rock）这个名字咋来的呢。90年代的时候Don Caballero这些乐队兴起，乐评人觉得他们的音乐有着复杂的非对称节拍，调侃说你们在演奏的时候“在脑子里做微积分”，听众也需要掰着手指数节拍才能跟上节奏律动，于是给这些乐队打上了Math Rock的标签。
 
 一开始乐队是反对的，这名字听起来就感觉很理科啊没有感情，但我们的音乐是有感情的是吧。
 
@@ -126,7 +126,7 @@ tags: [音乐]
 | --- | --- | --- |
 | **硬核 / 噪音数摇**（Noise / Post-Hardcore Math） | 失真粗糙，节拍怪异且极具侵略性，强调鼓和 Bass 的冲击力 | Don Caballero、Slint、Hella |
 | **中西部情绪数摇**（Midwest Emo Math） | 大量使用特殊调弦、清音吉他点弦，听感温暖而略带忧郁 | American Football、TTNG、Chinese Football |
-| **日系数摇**（J-Math） | 鼓点细腻灵动，融合爵士和弦，搭配清亮 Vocal，将奇数拍做成流畅的流行感 | toe、LITE、tricot、大象体操 |
+| **日系数摇**（J-Math） | 鼓点细腻灵动，融合爵士和弦，搭配清亮 Vocal，将奇数拍做成流畅的流行感 | toe、LITE、tricot |
 | **新派前卫 / 融合数摇**（Prog / Fusion Math） | 融合 R&B、Neo-Soul 与电子节拍，音色现代而华丽 | CHON、Covet、Polyphia |
 
 下篇写钉鞋。最后想问一下choose life是什么时候在网易云的评论里出现的，刷这个的意义是什么？初四来福，，，（我再也不串了

@@ -45,3 +45,7 @@ SPEC.md
 /src/styles/pages/wiki.scss
 
 .worktrees
+
+# editor & vault state
+.obsidian/
+*.swp

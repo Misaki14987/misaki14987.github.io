@@ -11,17 +11,15 @@ cover: ./cover.jpg
 ---
 # Agent 循环与工作流模式
 
-尝试国庆每天写一篇技术博客Day0
-
-封面不知道用什么图片了致歉......
-
-读一下A/的经典博客《Building Effective Agents》,然后简单实践一下
+读一下 A/ 的经典博客 [Building Effective Agents](https://www.anthropic.com/engineering/building-effective-agents)，顺手做点笔记然后简单实践一下。
 ## 笔记
 简单大意是我们可以将有AI参与的系统（**agentic systems**）的架构大致的分为两类吧，Workflow V.S Agent。当然也可以都不用，最简单的就是单次调用LLM，配上检索和几个示例，很多场景这样就够了
 
 在这之前，我们先要给LLM上一些增强的功能，给他上一些调用工具，检索信息，记忆模块这些，这个"增强型LLM"是所有agentic system的基础积木，模型可以自己决定什么时候用这些增强能力
 
 区分Workflow和Agent，就是看**谁来决定下一步怎么走**，Workflow是代码决定，Agent是模型决定
+
+### Workflow
 
 何为Workflow？就是开发者在代码里预先写好一条路线，LLM按这条路线去进行任务和调用工具。当任务的步骤能提前确定的时候，就适合用Workflow，来保证可预测性和一致性。Workflow大致分成
 - Prompt Chain，提示词链，把一个大任务拆成几步，按顺序调用LLM，每一步处理上一步的输出，并且在每步之间都可以加上校验的'gate'来确保任务在正轨，且每个任务足够轻能以更高的准确度进行
@@ -31,6 +29,8 @@ cover: ./cover.jpg
 - Evaluator-optimizer，评估-优化，一个LLM负责生成，另一个LLM负责评估活干的怎么样并给出反馈，然后生成的LLM根据反馈再改，这样循环直到评估通过。当我们有明确的评估标准的时候这种方式才会很有效。注意它虽然也有loop，但什么时候继续、什么时候停是代码规定的，所以它还是Workflow
 
 我觉得这些Workflow也都可以互相组合。但在我自己的实际的工程和实验中，我觉得不少模式对成本要求较高（当然Routing可以把简单问题分给便宜的模型以降低成本），子Agent相信大家也能体会出来是多么的消耗Token，因为每个Agent都给了一定的上下文且并行的工作，多出来的这部分上下文就会承担更多的成本
+
+### Agent
 
 何为Agent？就是由模型自己决定下一步做什么，用什么工具，什么时候结束。当任务每步做什么都没法提前预测，Agent是更好的选择。
 
@@ -47,7 +47,7 @@ A/最后总结了三条原则：
 ## 实践
 说了这么多来实践一下Agent，体验一下Agent的结构
 
-造一个结构极其简单的Agent，功能是查本地文件，只有两个工具（list_file && read_file)，使用`@anthropic-ai/sdk`
+造一个结构极其简单的Agent，功能是查本地文件，只有两个工具（`list_files` && `read_file`），使用`@anthropic-ai/sdk`
 tools部分需要的是定义工具，编写工具函数（辅助函数和全局变量忽略掉相信大家也能看懂的😁）
 ```ts
 export const tools: Anthropic.Tool[] = [
@@ -171,4 +171,6 @@ async function runAgent(question: string): Promise<void> {
 以此我们可以看到就是loop就是 1.初始提示词->2.模型输出内容，调用工具等->3.判断是否结束->不结束模型获取工具输出的结果，再跳回2，重复就好了。
 
 在设计的时候务必注意max token和max turn，不要让模型一直跑把上下文跑炸,也不要让模型跑无限个turn
+
+下一篇顺着往下看 SDK 封装和自己掌握控制流的取舍：[从 Claude Agent SDK 到自己掌握控制流](/posts/claude-agent-sdk/)。
 
